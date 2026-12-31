@@ -37,6 +37,7 @@ variable {L : Language.{u, v}} {α : Type w} {β : Type w'} {γ : Type w''} {n m
 
 /-! ### Terms -/
 
+/-- Two substitutions in a term, one after the other, are one substitution. -/
 theorem subst_subst {α β γ : Type*} (t : L.Term α) (f : α → L.Term β) (g : β → L.Term γ) :
     (t.subst f).subst g = t.subst fun a => (f a).subst g := by
   induction t with
@@ -354,6 +355,7 @@ theorem embed_eq_self (φ : L.Sentence) : (embed φ : L.Sentence) = φ := by
   · exact a.elim
   · exact i.elim0
 
+/-- A formula that does not contain the last variable does not depend on what is put for it. -/
 theorem sub_lift (φ : L.BoundedFormula α n) (σ : α ⊕ Fin (n + 1) → L.Term (β ⊕ Fin m)) :
     sub (lift φ) σ = sub φ fun x => σ (Sum.map id Fin.castSucc x) := by
   rw [lift, sub_sub]; rfl
@@ -365,12 +367,14 @@ theorem lift_sub (φ : L.BoundedFormula α n) (σ : α ⊕ Fin n → L.Term (β 
   funext x
   rw [up_map, liftTerm, relabel_eq_subst]
 
+/-- Substitution commutes with putting a term for the last variable. -/
 theorem inst_sub (φ : L.BoundedFormula α (n + 1)) (t : L.Term (α ⊕ Fin n))
     (σ : α ⊕ Fin n → L.Term (β ⊕ Fin m)) :
     sub (inst φ t) σ = inst (sub φ (up σ)) (t.subst σ) := by
   rw [inst, inst, sub_sub, sub_sub]
   exact congrArg _ (funext_up (fun x => by simp) (by simp))
 
+/-- Putting a term for a variable that does not occur changes nothing. -/
 @[simp]
 theorem inst_lift (φ : L.BoundedFormula α n) (t : L.Term (α ⊕ Fin n)) :
     inst (lift φ) t = φ := by
@@ -393,6 +397,7 @@ section Realize
 
 variable {M : Type*} [L.Structure M]
 
+/-- The value of a lifted term does not depend on the new variable. -/
 theorem realize_liftTerm (t : L.Term (α ⊕ Fin n)) (v : α → M) (xs : Fin n → M) (a : M) :
     (liftTerm t).realize (Sum.elim v (Fin.snoc xs a)) = t.realize (Sum.elim v xs) := by
   rw [liftTerm, Term.realize_relabel]
@@ -430,12 +435,14 @@ theorem realize_sub (φ : L.BoundedFormula α n) (σ : α ⊕ Fin n → L.Term (
       | last => simp
       | cast i => simp [realize_liftTerm]
 
+/-- The truth of a lifted formula does not depend on the new variable. -/
 @[simp]
 theorem realize_lift (φ : L.BoundedFormula α n) (v : α → M) (xs : Fin n → M) (a : M) :
     (lift φ).Realize v (Fin.snoc xs a) ↔ φ.Realize v xs := by
   rw [lift, realize_sub]
   simp
 
+/-- The instance `φ(t)` is true iff `φ` is true of the value of `t`. -/
 @[simp]
 theorem realize_inst (φ : L.BoundedFormula α (n + 1)) (t : L.Term (α ⊕ Fin n)) (v : α → M)
     (xs : Fin n → M) : (inst φ t).Realize v xs ↔
@@ -448,6 +455,7 @@ theorem realize_inst (φ : L.BoundedFormula α (n + 1)) (t : L.Term (α ⊕ Fin 
   | last => simp
   | cast i => simp [single]
 
+/-- A sentence, read as a formula with variables, has the same truth value. -/
 @[simp]
 theorem realize_embed (φ : L.Sentence) (v : α → M) (xs : Fin n → M) :
     (embed φ).Realize v xs ↔ M ⊨ φ := by

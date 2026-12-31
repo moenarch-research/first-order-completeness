@@ -153,6 +153,7 @@ private theorem pushes_code (φ : L.BoundedFormula Empty n) : Pushes false n (co
     simpa using! pushes_cons (x := .all) (ws := [code φ]) rfl (by simp [action])
       (by simpa [action] using! ih)
 
+/-- The code of a formula is a well-formed word. -/
 theorem wellFormed_code (φ : L.BoundedFormula Empty n) : WellFormed n (code φ) := by
   obtain ⟨k, hk, h⟩ := pushes_code φ [] [] rfl
   exact ⟨k, hk, by simpa using h⟩

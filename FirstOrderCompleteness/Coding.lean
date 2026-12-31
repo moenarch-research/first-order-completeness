@@ -104,6 +104,7 @@ private theorem flatten_ofFn_inj {X Y : Type*} {k : ℕ} {c : X → List Y} {ts 
       (fun i => h i.succ) e
     exact ⟨funext (Fin.cases h₀ (congrFun h₁)), e⟩
 
+/-- A term can be read off uniquely from the beginning of a word, whatever follows it. -/
 theorem termCode_append_inj (t : L.Term (Empty ⊕ Fin n)) (s : L.Term (Empty ⊕ Fin n))
     (l l' : List (Token L)) (h : termCode t ++ l = termCode s ++ l') : t = s ∧ l = l' := by
   induction t generalizing s l l' with
@@ -124,6 +125,7 @@ theorem termCode_append_inj (t : L.Term (Empty ⊕ Fin n)) (s : L.Term (Empty �
       obtain ⟨rfl, rfl⟩ := flatten_ofFn_inj ih e
       exact ⟨rfl, rfl⟩
 
+/-- A formula can be read off uniquely from the beginning of a word, whatever follows it. -/
 theorem code_append_inj (φ : L.BoundedFormula Empty n) (ψ : L.BoundedFormula Empty n)
     (l l' : List (Token L)) (h : code φ ++ l = code ψ ++ l') : φ = ψ ∧ l = l' := by
   induction φ generalizing l l' with
@@ -161,6 +163,7 @@ theorem code_append_inj (φ : L.BoundedFormula Empty n) (ψ : L.BoundedFormula E
       exact ⟨rfl, h₁⟩
     | _ => simp [code] at h
 
+/-- Different terms have different codes. -/
 theorem termCode_injective : Function.Injective (termCode : L.Term (Empty ⊕ Fin n) → _) :=
   fun t s h => (termCode_append_inj t s [] [] (by simpa using h)).1
 

@@ -68,16 +68,19 @@ variable {Δ : Set (L.Formula β)} (hΔ : IsHenkin T Δ)
 
 include hΔ
 
+/-- A Henkin set is closed under derivations. -/
 theorem mem_iff {φ : L.Formula β} : φ ∈ Δ ↔ Derives T Δ φ :=
   ⟨.hyp, fun h => (hΔ.mem_or_not_mem φ).resolve_right fun h' =>
     hΔ.consistent (.impE (.hyp h') h)⟩
 
+/-- `φ → ψ` is in a Henkin set iff `ψ` is in it whenever `φ` is. -/
 theorem imp_mem_iff {φ ψ : L.Formula β} : φ.imp ψ ∈ Δ ↔ (φ ∈ Δ → ψ ∈ Δ) := by
   refine ⟨fun h h' => hΔ.mem_iff.2 (.impE (.hyp h) (.hyp h')), fun h => hΔ.mem_iff.2 ?_⟩
   rcases hΔ.mem_or_not_mem φ with hφ | hφ
   · exact .impI (.hyp (mem_insert_of_mem _ (h hφ)))
   · exact .impI (.notE (.hyp (mem_insert_of_mem _ hφ)) (.hyp (mem_insert ..)))
 
+/-- `∀ x, ψ` is in a Henkin set iff all instances of `ψ` are. -/
 theorem all_mem_iff {ψ : L.BoundedFormula β 1} :
     ψ.all ∈ Δ ↔ ∀ t : L.Term (β ⊕ Fin 0), inst ψ t ∈ Δ := by
   refine ⟨fun h t => hΔ.mem_iff.2 (.allE (.hyp h) t), fun h => ?_⟩
@@ -134,10 +137,12 @@ theorem relMap_mk {l : ℕ} (R : L.Relations l) (ts : Fin l → L.Term (β ⊕ F
 theorem forall_mk {p : hΔ.TermModel → Prop} : (∀ x, p x) ↔ ∀ t, p (.mk hΔ t) :=
   (Quotient.mk_surjective (s := hΔ.setoid)).forall
 
+/-- Two terms are the same element of the term model iff their equation is in `Δ`. -/
 theorem mk_eq_mk {s t : L.Term (β ⊕ Fin 0)} :
     TermModel.mk hΔ s = TermModel.mk hΔ t ↔ s.bdEqual t ∈ Δ :=
   Quotient.eq (r := hΔ.setoid)
 
+/-- In the term model a term denotes itself, if each variable stands for a term. -/
 theorem realize_term {γ : Type*} (t : L.Term γ) (σ : γ → L.Term (β ⊕ Fin 0)) :
     t.realize (fun x => TermModel.mk hΔ (σ x)) = TermModel.mk hΔ (t.subst σ) := by
   induction t with
@@ -189,6 +194,7 @@ theorem realize_iff (φ : L.Formula β) :
   rw [← this, Formula.Realize]
   exact iff_of_eq (congrArg _ (Subsingleton.elim _ _))
 
+/-- The term model is a model of `T`. -/
 theorem model : hΔ.TermModel ⊨ T := by
   refine (Theory.model_iff _).2 fun ψ hψ => ?_
   have h := (hΔ.realize_iff_sub (embed ψ : L.Formula β) var).2 (by

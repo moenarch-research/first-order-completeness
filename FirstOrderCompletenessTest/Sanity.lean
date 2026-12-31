@@ -280,6 +280,68 @@ example : ∃ Δ : Set (Language.empty.Formula (WitnessVar Language.empty Empty 
   (exists_isHenkin (T := ∅) (Γ := (∅ : Set Language.empty.Sentence))
     (consistent_of_model _ Unit)).imp fun _ h => h.1
 
+/-! ## Sets with witnesses and the term model -/
+
+section TermModel
+
+variable {L : Language} (M : Type) [L.Structure M]
+
+/-- What is true in `M` if there is a variable for every element. -/
+def diagram : Set (L.Formula M) := {φ | φ.Realize id}
+
+/-- Every element has a name, so there are witnesses. -/
+theorem isHenkin_diagram [Nonempty M] : IsHenkin (∅ : L.Theory) (diagram (L := L) M) where
+  consistent h := h.sound M id default fun _ hψ => by
+    exact (iff_of_eq (congrArg _ (Subsingleton.elim _ _))).mp hψ
+  mem_or_not_mem φ := em (φ.Realize id)
+  exists_witness ψ := by
+    by_cases h : ψ.all ∈ diagram M
+    · exact ⟨var (.inl (Classical.arbitrary M)), fun _ => h⟩
+    · obtain ⟨a, ha⟩ := not_forall.mp h
+      exact ⟨var (.inl a), fun h' => absurd ((realize_inst ..).mp h') ha⟩
+
+/-- The term model of this set is `M` again: two terms are identified iff they have the same
+value, and every element is the value of a term. -/
+example [Nonempty M] (s t : L.Term (M ⊕ Fin 0)) :
+    IsHenkin.TermModel.mk (isHenkin_diagram M) s = .mk (isHenkin_diagram M) t ↔
+      s.realize (Sum.elim id default) = t.realize (Sum.elim id default) :=
+  (isHenkin_diagram M).mk_eq_mk
+
+/-- Over the language without symbols, with the elements `true` and `false`, the two variables stay
+different. -/
+example : IsHenkin.TermModel.mk (isHenkin_diagram (L := Language.empty) Bool) (var (.inl true)) ≠
+    .mk _ (var (.inl false)) :=
+  fun h => absurd ((isHenkin_diagram Bool).mk_eq_mk.mp h) (show ¬ true = false by decide)
+
+/-- With a variable for `true` only, the set of true formulas is consistent and decides everything,
+but witnesses are missing: `x = y` holds for every term in the place of `x`, and not for all `x`. -/
+def oneName : Set (Language.empty.Formula Unit) := {φ | φ.Realize fun _ => true}
+
+example : ¬ Derives (∅ : Language.empty.Theory) oneName ⊥ ∧
+    (∀ φ : Language.empty.Formula Unit, φ ∈ oneName ∨ φ.not ∈ oneName) ∧
+    ¬ IsHenkin (∅ : Language.empty.Theory) oneName := by
+  refine ⟨fun h => h.sound Bool (fun _ => true) default fun _ hψ => ?_, fun φ => em _, fun h => ?_⟩
+  · exact (iff_of_eq (congrArg _ (Subsingleton.elim _ _))).mp hψ
+  · let ψ : Language.empty.BoundedFormula Unit 1 := (&0).bdEqual (var (.inl ()))
+    obtain ⟨t, ht⟩ := h.exists_witness ψ
+    have hall : ψ.all ∈ oneName := ht ((realize_inst ..).mpr (by
+      rcases t with (_ | i) | ⟨f, _⟩
+      · exact rfl
+      · exact i.elim0
+      · exact f.elim))
+    exact absurd (hall false) (show ¬ false = true by decide)
+
+/-- The assumption about a witness: "if `b` is adjacent to itself, then everything is adjacent to
+`b`". -/
+example : witnessAxiom (adj.boundedFormula₂ (&0) (var (.inl 7)) :
+      Language.graph.BoundedFormula ℕ 1) 7 =
+    (adj.boundedFormula₂ (var (.inl 7)) (var (.inl 7))).imp
+      (∀' adj.boundedFormula₂ (&0) (var (.inl 7))) := by
+  simp only [witnessAxiom, inst, sub_rel₂]
+  rfl
+
+end TermModel
+
 -- The theory of dense linear orders is a complete theory to which the decidability result applies.
 example : Consistent Language.order.dlo ∧ Language.order.dlo.Finite :=
   ⟨(isComplete_iff.1 dlo_isComplete).1, finite_dlo⟩
@@ -309,6 +371,11 @@ example : Closure evenRule 4 ∧ ¬ Closure evenRule 3 := by
   have h0 : Closure evenRule 0 := .intro (k := 0) rfl (by simp)
   have h2 : Closure evenRule 2 := .intro (k := 1) rfl (by simpa using h0)
   exact ⟨.intro (k := 3) rfl (by simpa using h2), fun h => by simpa using key h⟩
+
+-- `run` applies the rules in the order given. A rule whose premises are missing does nothing, so
+-- the order counts.
+example : run evenRule [0, 1, 3] = [4, 2, 0] ∧ run evenRule [3, 1, 0] = [0] ∧
+    run evenRule [] = [] := by decide
 
 -- The word of `∀ x, x = x` in prefix notation.
 example : code (∀' ((&0).bdEqual &0) : Language.empty.Sentence) =

@@ -105,6 +105,7 @@ theorem weaken (h : Derives T Γ φ) (hT : T ⊆ T') (hΓ : Γ ⊆ Γ') : Derive
   | eqE φ _ _ ih ih' => exact eqE φ (ih hΓ) (ih' hΓ)
   | fresh _ ih => exact fresh (ih (image_mono hΓ))
 
+/-- What can be derived from some assumptions can be derived from more. -/
 theorem mono (h : Derives T Γ φ) (hΓ : Γ ⊆ Γ') : Derives T Γ' φ :=
   h.weaken Subset.rfl hΓ
 
@@ -213,12 +214,16 @@ theorem cut_all (h : Derives T Γ φ) (hΓ : ∀ ψ ∈ Γ, Derives T Γ' ψ) : 
 
 /-! ### Propositional rules -/
 
+/-- From a contradiction everything can be derived. -/
 theorem botE (h : Derives T Γ ⊥) : Derives T Γ φ := raa (h.mono (subset_insert ..))
 
+/-- To derive `¬φ`, derive a contradiction from `φ`. -/
 theorem notI (h : Derives T (insert φ Γ) ⊥) : Derives T Γ φ.not := impI h
 
+/-- From `¬φ` and `φ` everything can be derived. -/
 theorem notE (h : Derives T Γ φ.not) (h' : Derives T Γ φ) : Derives T Γ ψ := botE (impE h h')
 
+/-- From `¬¬φ` one can derive `φ`. -/
 theorem not_not (h : Derives T Γ φ.not.not) : Derives T Γ φ :=
   raa (impE (h.mono (subset_insert ..)) (hyp (mem_insert ..)))
 
@@ -232,6 +237,7 @@ theorem byCases (h : Derives T (insert φ Γ) ψ) (h' : Derives T (insert φ.not
   exact cut h₁ (impE (hyp (mem_insert_of_mem _ (mem_insert ..)))
     (h'.mono (insert_subset_insert (subset_insert ..))))
 
+/-- A conjunction can be derived from its two parts. -/
 theorem andI (h : Derives T Γ φ) (h' : Derives T Γ ψ) : Derives T Γ (φ ⊓ ψ) :=
   notI (impE (impE (hyp (mem_insert ..)) (h.mono (subset_insert ..))) (h'.mono (subset_insert ..)))
 
@@ -247,11 +253,13 @@ theorem orI₁ (h : Derives T Γ φ) : Derives T Γ (φ ⊔ ψ) :=
 
 theorem orI₂ (h : Derives T Γ ψ) : Derives T Γ (φ ⊔ ψ) := impI (h.mono (subset_insert ..))
 
+/-- **Proof by cases**: what follows from `φ` and also from `ψ` follows from `φ ∨ ψ`. -/
 theorem orE (h : Derives T Γ (φ ⊔ ψ)) (h₁ : Derives T (insert φ Γ) χ)
     (h₂ : Derives T (insert ψ Γ) χ) : Derives T Γ χ :=
   byCases h₁ (cut (impE (h.mono (subset_insert ..)) (hyp (mem_insert ..)))
     (h₂.mono (insert_subset_insert (subset_insert ..))))
 
+/-- A biconditional can be derived by deriving each side from the other. -/
 theorem iffI (h : Derives T (insert φ Γ) ψ) (h' : Derives T (insert ψ Γ) φ) :
     Derives T Γ (φ.iff ψ) :=
   andI (impI h) (impI h')
@@ -266,6 +274,8 @@ section Quantifiers
 
 variable {θ : L.BoundedFormula α (n + 1)}
 
+/-- `∀ x, θ` can be derived iff `θ` can be derived with a new variable that does not occur in the
+assumptions. -/
 theorem _root_.FirstOrderCompleteness.derives_all_iff :
     Derives T Γ θ.all ↔ Derives T (FirstOrderCompleteness.lift '' Γ) θ := by
   refine ⟨fun h => ?_, allI⟩
@@ -293,11 +303,13 @@ section Equality
 
 variable {r s t : L.Term (α ⊕ Fin n)}
 
+/-- Derivable equations are symmetric. -/
 theorem eq_symm (h : Derives T Γ (s.bdEqual t)) : Derives T Γ (t.bdEqual s) := by
   have := eqE ((var (.inr (Fin.last n))).bdEqual (liftTerm s)) h
     (by simpa [inst] using eqI (T := T) (Γ := Γ) s)
   simpa [inst] using this
 
+/-- Derivable equations are transitive. -/
 theorem eq_trans (h : Derives T Γ (r.bdEqual s)) (h' : Derives T Γ (s.bdEqual t)) :
     Derives T Γ (r.bdEqual t) := by
   have := eqE ((liftTerm r).bdEqual (var (.inr (Fin.last n)))) h' (by simpa [inst] using h)
@@ -440,11 +452,14 @@ section Provable
 
 variable {T T' : L.Theory} {φ ψ : L.BoundedFormula α n} {χ : L.Sentence}
 
+/-- The members of a theory are provable from it. -/
 theorem Provable.of_mem (h : χ ∈ T) : T ⊢ᵇ χ := by
   simpa [Provable] using Derives.ax (Γ := (∅ : Set L.Sentence)) h
 
+/-- What is provable from a theory is provable from every larger one. -/
 theorem Provable.mono (h : T ⊢ᵇ φ) (hT : T ⊆ T') : T' ⊢ᵇ φ := h.weaken hT Subset.rfl
 
+/-- Modus ponens for provable sentences. -/
 theorem Provable.mp (h : T ⊢ᵇ φ.imp ψ) (h' : T ⊢ᵇ φ) : T ⊢ᵇ ψ := h.impE h'
 
 /-- What is provable in `T` is provable from finitely many axioms of `T`. -/
@@ -479,16 +494,20 @@ theorem provable_embed_iff : T ⊢ᵇ (embed χ : L.BoundedFormula α n) ↔ T �
 theorem provable_insert_iff {ψ : L.Sentence} : insert χ T ⊢ᵇ ψ ↔ T ⊢ᵇ χ.imp ψ := by
   rw [Provable, derives_insert_theory_iff, embed_eq_self, Provable]
 
+/-- A theory is inconsistent iff every sentence is provable from it. -/
 theorem not_consistent_iff : ¬ Consistent T ↔ ∀ ψ : L.Sentence, T ⊢ᵇ ψ :=
   ⟨fun h _ => (Classical.not_not.1 h).botE, fun h h' => h' (h ⊥)⟩
 
+/-- A sentence is provable from `T` iff `T` becomes inconsistent with its negation. -/
 theorem provable_iff_not_consistent : T ⊢ᵇ χ ↔ ¬ Consistent (insert χ.not T) := by
   rw [Consistent, Classical.not_not, provable_insert_iff]
   exact ⟨fun h => .notI (.notE (.hyp (mem_insert ..)) (Derives.mono h (empty_subset _))), .not_not⟩
 
+/-- A sentence is consistent with `T` iff its negation is not provable from `T`. -/
 theorem consistent_insert_iff : Consistent (insert χ T) ↔ ¬ T ⊢ᵇ χ.not := by
   rw [Consistent, provable_insert_iff]; rfl
 
+/-- A part of a consistent theory is consistent. -/
 theorem Consistent.mono (h : Consistent T') (hT : T ⊆ T') : Consistent T :=
   fun h' => h (h'.mono hT)
 
