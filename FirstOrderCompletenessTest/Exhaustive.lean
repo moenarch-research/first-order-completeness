@@ -109,4 +109,51 @@ def counts (n : ℕ) : List ℕ := (List.range 6).map fun k => ((words k).filter
 #guard counts 1 = [0, 1, 1, 10, 38, 103]
 #guard counts 2 = [0, 1, 1, 20, 58, 153]
 
+/-! ## Substitution as an operation on words -/
+
+/-- The formulas with `n` variables in scope whose words have at most five letters. -/
+def short (n : ℕ) : List (small.BoundedFormula Empty n) :=
+  (List.range 6).flatMap fun k => formulas k n k
+
+/-- The operations on words agree with the operations on formulas: for a new variable in scope, for
+a term in the place of the last variable, and for a sentence in a larger context. The results are
+words of formulas again. -/
+def operationsAgree (n : ℕ) : Bool :=
+  ((short n).all fun φ => code (lift φ) == liftWord n (code φ) &&
+    accepts (n + 1) (liftWord n (code φ))) &&
+  ((short (n + 1)).all fun φ => (terms n 1 ++ terms n 2).all fun t =>
+    code (inst φ t) == instWord n (termCode t) (code φ) &&
+      accepts n (instWord n (termCode t) (code φ))) &&
+  (short 0).all fun φ => code (embed φ : small.BoundedFormula Empty n) == embedWord n (code φ) &&
+    accepts n (embedWord n (code φ))
+
+#guard operationsAgree 0
+#guard operationsAgree 1
+#guard operationsAgree 2
+
+-- In `R &0 &1 → ∀ R &1 &2`, with two variables in scope, the last one is replaced by `f &0`. The
+-- variable that the quantifier binds has the number 1 afterwards.
+example : instWord 1 [.fn symF, .bvar 0]
+      [.imp, .rl symR, .bvar 0, .bvar 1, .all, .rl symR, .bvar 1, .bvar 2] =
+    [.imp, .rl symR, .bvar 0, .fn symF, .bvar 0, .all, .rl symR, .fn symF, .bvar 0, .bvar 1] := by
+  decide
+
+-- With one variable in scope a new one gets the number 1, and the bound variable moves to 2.
+example : liftWord 1 [.all, .rl symR, .bvar 0, .bvar 1] =
+    ([.all, .rl symR, .bvar 0, .bvar 2] : List (Token small)) := by decide
+
+-- A sentence has only bound variables. In a context of three they begin with 3.
+example : embedWord 3 [.all, .rl symR, .bvar 0, .bvar 0] =
+    ([.all, .rl symR, .bvar 3, .bvar 3] : List (Token small)) := by decide
+
+-- The words of terms: `f c` and `f &1`, the latter only with two variables in scope. `R` does not
+-- make terms, and nothing may be left over.
+example : WellFormedTerm 0 [.fn symF, .fn symC] ∧ WellFormedTerm 2 [.fn symF, .bvar 1] ∧
+    ¬ WellFormedTerm 1 [.fn symF, .bvar 1] ∧ ¬ WellFormedTerm 2 [.rl symR, .bvar 0, .bvar 1] ∧
+    ¬ WellFormedTerm (L := small) 2 [.bvar 0, .bvar 1] := by
+  have h (n : ℕ) (w : List (Token small)) : WellFormedTerm n w ↔
+      ∃ k < n + 1, parse w = some [(true, k)] := by simp only [WellFormedTerm, Nat.lt_succ_iff]
+  simp only [h]
+  decide
+
 end FirstOrderCompleteness.Exhaustive

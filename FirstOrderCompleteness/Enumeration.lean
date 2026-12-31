@@ -77,6 +77,7 @@ theorem foldl_step_mono (l : List ℕ) {s s' : List X} (h : s ⊆ s') :
       · exact fun y hy => List.mem_cons_of_mem _ (h hy)
       · exact h
 
+/-- What the rules generate is what some finite list of rules produces. -/
 theorem closure_iff_exists_run {x : X} : Closure rule x ↔ ∃ l, x ∈ run rule l := by
   constructor
   · intro h

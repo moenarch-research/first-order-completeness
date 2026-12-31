@@ -47,6 +47,7 @@ noncomputable scoped instance primcodableOrderRelations :
     Primcodable (Σ k, Language.order.Relations k) :=
   primcodableOfFinite _
 
+/-- The theory of dense linear orders without end points has finitely many axioms. -/
 theorem finite_dlo : Language.order.dlo.Finite := by
   simp [dlo, linearOrderTheory, partialOrderTheory, preorderTheory]
 
