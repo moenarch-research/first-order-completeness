@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 200" width="540" height="200" role="img" aria-label="Left: Ann and Ben like each other. Right: Ann and Ben both like Ann">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>
+<g fill="none" stroke="var(--ink)" stroke-width="1.6" marker-end="url(#a)"><path d="M75 78Q130 48 185 78"/><path d="M185 112Q130 142 75 112"/><path d="M462 95H372"/><path d="M328 80C290 30 385 30 354 74"/></g>
+<g fill="var(--panel)" stroke="var(--accent)" stroke-width="2"><circle cx="55" cy="95" r="25"/><circle cx="205" cy="95" r="25"/><circle cx="345" cy="95" r="25"/><circle cx="488" cy="95" r="25"/></g>
+<text x="55" y="100" style="text-anchor:middle;fill:var(--ink);font-size:14px">Ann</text><text x="205" y="100" style="text-anchor:middle;fill:var(--ink);font-size:14px">Ben</text>
+<text x="345" y="100" style="text-anchor:middle;fill:var(--ink);font-size:14px">Ann</text><text x="488" y="100" style="text-anchor:middle;fill:var(--ink);font-size:14px">Ben</text>
+<text x="130" y="178" style="text-anchor:middle;fill:var(--soft);font-size:14px">nobody is liked by all</text><text x="416" y="178" style="text-anchor:middle;fill:var(--soft);font-size:14px">Ann is liked by all</text>
+</svg>

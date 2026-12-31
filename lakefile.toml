@@ -1,0 +1,26 @@
+name = "FirstOrderCompleteness"
+version = "0.1.0"
+description = "Gödel's completeness theorem for Mathlib's first-order syntax, with a natural deduction calculus"
+keywords = ["logic", "first-order logic", "completeness theorem", "natural deduction", "compactness", "computability"]
+homepage = "https://moenarch-research.github.io/first-order-completeness/"
+license = "Apache-2.0"
+licenseFiles = ["LICENSE"]
+defaultTargets = ["FirstOrderCompleteness"]
+testDriver = "FirstOrderCompletenessTest"
+lintDriver = "batteries/runLinter"
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "FirstOrderCompleteness"
+
+[[lean_lib]]
+name = "FirstOrderCompletenessTest"
+globs = ["FirstOrderCompletenessTest.+"]
